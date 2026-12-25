@@ -2,6 +2,21 @@
 
 A full-stack online comic book & manga e-commerce store built with **HTML, CSS, JavaScript, jQuery, Bootstrap 5, Flask, and SQLite**.
 
+<p align="left">
+  <a href="https://comic-haven.onrender.com">
+    <img src="https://img.shields.io/badge/Live%20Demo-comic--haven.onrender.com-ffc107?style=for-the-badge&logo=render&logoColor=182848" alt="Live Demo">
+  </a>
+  <img src="https://img.shields.io/badge/Python-Flask-182848?style=for-the-badge&logo=flask&logoColor=white" alt="Flask">
+  <img src="https://img.shields.io/badge/Database-SQLite-2a5298?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite">
+  <img src="https://img.shields.io/badge/Frontend-Bootstrap%205%20%7C%20jQuery-ffc107?style=for-the-badge&logo=bootstrap&logoColor=182848" alt="Bootstrap 5 & jQuery">
+</p>
+
+## Live Preview
+
+> **Try it live:** [https://comic-haven.onrender.com](https://comic-haven.onrender.com)
+
+![Comic Haven Home Page](web-img/home.png)
+
 ---
 
 ## Features
@@ -59,8 +74,10 @@ comic-haven/
 │       ├── jquery.js       # Local jQuery library
 │       └── script.js       # AJAX client for catalog, wishlist, cart, checkout & admin
 ├── templates/              # Jinja2 templates
-└── tests/
-    └── test_app.py         # Automated unit & integration tests
+├── tests/
+│   └── test_app.py         # Automated unit & integration tests
+└── web-img/
+    └── home.png            # Storefront screenshot for README
 ```
 
 ---

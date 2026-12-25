@@ -112,25 +112,6 @@ comic-haven/
 
 ---
 
-## Deploying on Render
-
-1. Push this repository to GitHub.
-2. In **Render Dashboard**, click **New +** → **Web Service** (or **Blueprint** to auto-read `render.yaml`).
-3. Connect `sumitshrivastava-tech/comic-haven`.
-4. Configure:
-   - **Build Command:** `pip install -r requirements.txt`
-   - **Start Command:** `gunicorn app:app --workers 2 --threads 4 --bind 0.0.0.0:$PORT`
-5. Set Environment Variables:
-   - `RENDER` = `true`
-   - `FLASK_ENV` = `production`
-   - `SECRET_KEY` = *(Generate a strong random value)*
-   - `ADMIN_EMAIL` = *(Your admin email)*
-   - `ADMIN_PASSWORD` = *(A strong private password)*
-
-> **Note on Render Free Tier & SQLite:** Render's free tier uses an ephemeral filesystem, so `/tmp/comic_haven.db` resets on redeploys or restarts (and automatically re-seeds the 16 comics and configured admin account). For permanent production persistence, attach a Render Disk or switch to PostgreSQL.
-
----
-
 ## Running Automated Tests
 
 ```bash

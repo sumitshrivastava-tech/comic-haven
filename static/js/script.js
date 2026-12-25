@@ -733,17 +733,25 @@ $(document).ready(function () {
         $(this).addClass('active');
     });
 
-    function refreshAdminSummary() {
-        apiRequest('/api/admin/summary', 'GET').done(function (s) {
-            $('#admin-stat-comics').text(s.total_comics);
-            $('#tab-count-comics').text(s.total_comics);
-            $('#admin-stat-units').text(s.total_units);
-            $('#admin-stat-low-stock').text(s.low_stock);
-            $('#admin-stat-out-stock').text(s.out_of_stock);
-            $('#admin-stat-customers').text(s.total_customers);
-            $('#admin-stat-revenue').text(`₹${s.revenue}`);
-            $('#admin-stat-orders').text(`${s.total_orders} orders`);
-        });
+    function applyAdminSummary(s) {
+        if (!s) return;
+        $('#admin-stat-comics').text(s.total_comics);
+        $('#tab-count-comics').text(s.total_comics);
+        $('#admin-stat-units').text(s.total_units);
+        $('#admin-stat-low-stock').text(s.low_stock);
+        $('#admin-stat-out-stock').text(s.out_of_stock);
+        $('#admin-stat-customers').text(s.total_customers);
+        $('#admin-stat-revenue').text(`₹${s.revenue}`);
+        $('#admin-stat-orders').text(`${s.total_orders} order${s.total_orders === 1 ? '' : 's'}`);
+    }
+
+    function refreshAdminSummary(summary) {
+        if (summary) {
+            applyAdminSummary(summary);
+            return;
+        }
+        $.ajax({ url: '/api/admin/summary', method: 'GET', dataType: 'json', cache: false })
+            .done(applyAdminSummary);
     }
 
     function applyAdminRowStockHighlight($row, stock) {
@@ -804,7 +812,7 @@ $(document).ready(function () {
                     $row.find('.admin-orig-price').val(res.comic.original_price || '');
                     applyAdminRowStockHighlight($row, res.comic.stock);
                 }
-                refreshAdminSummary();
+                refreshAdminSummary(res.summary);
                 filterAdminInventory();
             })
             .fail(function (xhr) {
@@ -876,7 +884,7 @@ $(document).ready(function () {
                 $row.find('.admin-badge').val(c.badge || '');
                 $row.find('.admin-featured').prop('checked', Boolean(c.featured));
                 applyAdminRowStockHighlight($row, c.stock);
-                refreshAdminSummary();
+                refreshAdminSummary(res.summary);
                 filterAdminInventory();
                 bootstrap.Modal.getOrCreateInstance(document.getElementById('editComicModal')).hide();
                 showToast(res.message || 'Comic updated!', 'success');
@@ -901,7 +909,7 @@ $(document).ready(function () {
             .done(function (res) {
                 $row.fadeOut('fast', function () {
                     $(this).remove();
-                    refreshAdminSummary();
+                    refreshAdminSummary(res.summary);
                     filterAdminInventory();
                 });
                 showToast(res.message || 'Comic deleted.', 'info');
@@ -964,7 +972,7 @@ $(document).ready(function () {
                 } else {
                     $pill.addClass('bg-warning text-dark');
                 }
-                refreshAdminSummary();
+                refreshAdminSummary(res.summary);
             })
             .fail(function (xhr) {
                 handleApiError(xhr);

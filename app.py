@@ -2152,8 +2152,9 @@ def api_admin_update_comic(comic_id):
         return jsonify({"error": "Another comic already uses that title."}), 409
 
     row = conn.execute("SELECT * FROM comics WHERE id = ?", (comic_id,)).fetchone()
+    summary = _build_admin_summary(conn)
     conn.close()
-    return jsonify({"message": f"Updated '{row['title']}'.", "comic": dict(row)})
+    return jsonify({"message": f"Updated '{row['title']}'.", "comic": dict(row), "summary": summary})
 
 
 @app.route("/api/admin/comics/<int:comic_id>", methods=["DELETE"])
@@ -2180,8 +2181,9 @@ def api_admin_delete_comic(comic_id):
 
     conn.execute("DELETE FROM comics WHERE id = ?", (comic_id,))
     conn.commit()
+    summary = _build_admin_summary(conn)
     conn.close()
-    return jsonify({"message": f"Deleted '{comic['title']}' from catalog."})
+    return jsonify({"message": f"Deleted '{comic['title']}' from catalog.", "summary": summary})
 
 
 @app.route("/api/admin/users")
@@ -2203,16 +2205,12 @@ def api_admin_users():
     return jsonify([dict(r) for r in rows])
 
 
-@app.route("/api/admin/summary")
-@admin_required_json
-def api_admin_summary():
-    conn = get_db()
+def _build_admin_summary(conn):
     comics = conn.execute("SELECT stock FROM comics").fetchall()
     orders = conn.execute("SELECT status, total_amount FROM orders").fetchall()
     customers = conn.execute("SELECT COUNT(*) AS cnt FROM users WHERE is_admin = 0").fetchone()["cnt"]
     messages = conn.execute("SELECT COUNT(*) AS cnt FROM contact_messages").fetchone()["cnt"]
-    conn.close()
-    return jsonify({
+    return {
         "total_comics": len(comics),
         "total_units": sum(c["stock"] for c in comics),
         "low_stock": sum(1 for c in comics if 0 < c["stock"] <= 5),
@@ -2221,7 +2219,18 @@ def api_admin_summary():
         "total_orders": len(orders),
         "revenue": sum(o["total_amount"] for o in orders if o["status"] != "Cancelled"),
         "pending_messages": messages,
-    })
+    }
+
+
+@app.route("/api/admin/summary")
+@admin_required_json
+def api_admin_summary():
+    conn = get_db()
+    summary = _build_admin_summary(conn)
+    conn.close()
+    resp = jsonify(summary)
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
 
 
 @app.route("/api/admin/orders/<int:order_id>/status", methods=["PATCH"])
@@ -2261,12 +2270,13 @@ def api_admin_update_order_status(order_id):
         conn.commit()
         updated = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
         order_data = serialize_order(conn, updated)
+        summary = _build_admin_summary(conn)
     except sqlite3.Error:
         conn.rollback()
         conn.close()
         return jsonify({"error": "Failed to update order status."}), 500
     conn.close()
-    return jsonify({"message": f"Order {order_data['order_code']} updated to {new_status}.", "order": order_data})
+    return jsonify({"message": f"Order {order_data['order_code']} updated to {new_status}.", "order": order_data, "summary": summary})
 
 
 @app.before_request

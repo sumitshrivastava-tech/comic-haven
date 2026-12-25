@@ -48,7 +48,7 @@
         <div class="card p-3 text-center h-100 admin-kpi-card">
             <div class="small fw-bold text-muted text-uppercase">Revenue</div>
             <div class="h3 fw-bold text-success mb-0 mt-1" id="admin-stat-revenue">₹{{ stats.revenue }}</div>
-            <div class="small text-muted" id="admin-stat-orders">{{ stats.total_orders }} orders</div>
+            <div class="small text-muted" id="admin-stat-orders">{{ stats.total_orders }} order{{ '' if stats.total_orders == 1 else 's' }}</div>
         </div>
     </div>
 </div>
@@ -102,7 +102,7 @@
             </div>
             <div class="col-md-6">
                 <label class="form-label small fw-bold mb-1">Cover Image URL</label>
-                <input type="url" name="image_url" class="form-control" placeholder="https://... (leave blank for placeholder)">
+                <input type="text" name="image_url" class="form-control" placeholder="https://... or /static/img/... (optional)">
             </div>
             <div class="col-md-2">
                 <label class="form-label small fw-bold mb-1">Rating</label>
@@ -417,7 +417,7 @@
                         </div>
                         <div class="col-12">
                             <label class="form-label small fw-bold mb-1">Cover Image URL</label>
-                            <input type="url" id="edit-comic-image-url" class="form-control">
+                            <input type="text" id="edit-comic-image-url" class="form-control" placeholder="https://... or /static/img/...">
                         </div>
                         <div class="col-12">
                             <label class="form-label small fw-bold mb-1">Description</label>

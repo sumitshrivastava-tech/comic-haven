@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Your Cart - Comic Haven{% endblock %}
+
+{% block content %}
+<h2 class="mb-4 fw-bold">Your Cart</h2>
+
+{% if not current_user %}
+<div class="card p-4 p-md-5 text-center">
+    <h4 class="fw-bold mb-2">Sign in to view your cart</h4>
+    <p class="text-secondary mb-4">Log in or create an account to save comics to your cart and place orders.</p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+        <a href="{{ url_for('login_page', next=url_for('cart_page')) }}" class="btn btn-primary px-4">Login</a>
+        <a href="{{ url_for('register_page', next=url_for('cart_page')) }}" class="btn btn-warning px-4">Register</a>
+    </div>
+</div>
+{% else %}
+
+<div id="cart-content" class="row g-4 {% if not cart or not cart['items'] %}d-none{% endif %}">
+    <div class="col-lg-8">
+        <div class="table-responsive shadow-sm rounded bg-white">
+            <table class="table table-bordered mb-0 align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Comic Book</th>
+                        <th class="text-center">Price</th>
+                        <th class="text-center">Quantity</th>
+                        <th class="text-end">Subtotal</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="cart-items-body">
+                    {% if cart %}
+                    {% for item in cart['items'] %}
+                    <tr data-item-id="{{ item.item_id }}">
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <a href="{{ url_for('comic_detail', comic_id=item.comic_id) }}">
+                                    <img src="{{ item.image_url }}"
+                                         alt="{{ item.title }}"
+                                         class="cart-thumb"
+                                         onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/comic-placeholder.svg') }}';">
+                                </a>
+                                <div>
+                                    <a href="{{ url_for('comic_detail', comic_id=item.comic_id) }}" class="fw-bold text-decoration-none card-title-link">{{ item.title }}</a>
+                                    <div class="small text-muted">{{ item.category }} &middot; {{ item.stock }} in stock</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-center text-danger fw-bold">₹{{ item.price }}</td>
+                        <td class="text-center">
+                            <div class="qty-stepper justify-content-center">
+                                <button type="button" class="btn btn-outline-secondary btn-sm cart-qty-btn" data-delta="-1" {% if item.quantity <= 1 %}disabled{% endif %} aria-label="Decrease quantity">&minus;</button>
+                                <span class="qty-value">{{ item.quantity }}</span>
+                                <button type="button" class="btn btn-outline-secondary btn-sm cart-qty-btn" data-delta="1" {% if item.quantity >= item.stock %}disabled{% endif %} aria-label="Increase quantity">+</button>
+                            </div>
+                        </td>
+                        <td class="text-end fw-bold text-danger line-subtotal">₹{{ item.subtotal }}</td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-outline-danger btn-sm remove-item-btn">Remove</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card p-4">
+            <h4 class="fw-bold mb-3 border-bottom pb-2">Order Summary</h4>
+            <div class="d-flex justify-content-between mb-2">
+                <span>Subtotal</span>
+                <span class="fw-bold" id="cart-subtotal">₹{{ cart['subtotal'] if cart else 0 }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2 text-success {% if not cart or cart['savings'] <= 0 %}d-none{% endif %}" id="cart-savings-row">
+                <span>Sale Savings</span>
+                <span class="fw-bold" id="cart-savings">-₹{{ cart['savings'] if cart else 0 }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+                <span>Delivery</span>
+                <span class="fw-bold" id="cart-shipping">
+                    {% if cart and cart['shipping_fee'] == 0 %}FREE{% else %}₹{{ cart['shipping_fee'] if cart else shipping_fee }}{% endif %}
+                </span>
+            </div>
+            <div class="small text-muted mb-3" id="cart-shipping-note">
+                {% if cart and cart['free_shipping_gap'] > 0 and cart['subtotal'] > 0 %}
+                Add ₹{{ cart['free_shipping_gap'] }} more for FREE delivery!
+                {% elif cart and cart['subtotal'] >= cart['free_shipping_threshold'] %}
+                Yay! You unlocked FREE delivery.
+                {% endif %}
+            </div>
+            <hr>
+            <div class="d-flex justify-content-between mb-4">
+                <span class="h5 fw-bold mb-0">Total</span>
+                <span class="h5 fw-bold text-danger mb-0" id="cart-total">₹{{ cart['total'] if cart else 0 }}</span>
+            </div>
+            <a href="{{ url_for('checkout_page') }}" class="btn btn-primary w-100 py-2 fw-bold shadow-sm">Proceed to Checkout</a>
+            <a href="{{ url_for('products') }}" class="btn btn-outline-secondary w-100 mt-2">Continue Shopping</a>
+        </div>
+    </div>
+</div>
+
+<div class="card p-4 p-md-5 text-center {% if cart and cart['items'] %}d-none{% endif %}" id="cart-empty">
+    <h4 class="fw-bold mb-2">Your cart is empty</h4>
+    <p class="text-secondary mb-4">Looks like you haven't added any comic books yet.</p>
+    <div>
+        <a href="{{ url_for('products') }}" class="btn btn-warning px-4">Shop Comics Now</a>
+    </div>
+</div>
+
+{% endif %}
+{% endblock %}

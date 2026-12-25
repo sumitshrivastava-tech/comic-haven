@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Register - Comic Haven{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card p-4 p-md-5">
+            <h2 class="text-center mb-4 fw-bold">Create an Account</h2>
+            <div id="auth-alert" class="d-none" role="alert"></div>
+            <form id="register-form">
+                <input type="hidden" name="next" value="{{ next_url|default('') }}">
+                <div class="mb-3">
+                    <label for="reg-name" class="fw-bold mb-1">Full Name</label>
+                    <input type="text" id="reg-name" name="full_name" class="form-control" placeholder="Enter your name" required>
+                </div>
+                <div class="mb-3">
+                    <label for="reg-email" class="fw-bold mb-1">Email Address</label>
+                    <input type="email" id="reg-email" name="email" class="form-control" placeholder="name@example.com" required>
+                </div>
+                <div class="mb-3">
+                    <label for="reg-phone" class="fw-bold mb-1">Mobile Number <span class="text-muted fw-normal">(Optional)</span></label>
+                    <input type="tel" id="reg-phone" name="phone" class="form-control" placeholder="10-digit mobile number" maxlength="10">
+                </div>
+                <div class="mb-3">
+                    <label for="reg-password" class="fw-bold mb-1">Password</label>
+                    <input type="password" id="reg-password" name="password" class="form-control" placeholder="At least 6 characters" minlength="6" required>
+                </div>
+                <div class="mb-4">
+                    <label for="reg-confirm" class="fw-bold mb-1">Confirm Password</label>
+                    <input type="password" id="reg-confirm" name="confirm_password" class="form-control" placeholder="Re-enter your password" minlength="6" required>
+                </div>
+                <button type="submit" class="btn btn-warning w-100 fw-bold shadow-sm">Register</button>
+            </form>
+
+            <div class="text-center mt-4">
+                <p class="text-muted small mb-0">Already have an account? <a href="{{ url_for('login_page', next=next_url) if next_url else url_for('login_page') }}" class="text-decoration-none fw-bold text-primary">Login here</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

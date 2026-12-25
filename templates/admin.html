@@ -1,0 +1,442 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - Comic Haven{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="fw-bold mb-1">Admin Dashboard</h2>
+        <p class="text-secondary mb-0">Manage comic catalog, inventory levels, customers, orders, and inquiries.</p>
+    </div>
+    <button class="btn btn-warning fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#addComicCollapse" aria-expanded="false" aria-controls="addComicCollapse">
+        + Add New Comic
+    </button>
+</div>
+
+<!-- KPI Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card p-3 text-center h-100 admin-kpi-card">
+            <div class="small fw-bold text-muted text-uppercase">Comics</div>
+            <div class="h3 fw-bold mb-0 mt-1" id="admin-stat-comics">{{ stats.total_comics }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card p-3 text-center h-100 admin-kpi-card">
+            <div class="small fw-bold text-muted text-uppercase">Units in Stock</div>
+            <div class="h3 fw-bold text-primary mb-0 mt-1" id="admin-stat-units">{{ stats.total_units }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card p-3 text-center h-100 admin-kpi-card">
+            <div class="small fw-bold text-muted text-uppercase">Low Stock</div>
+            <div class="h3 fw-bold text-warning mb-0 mt-1" id="admin-stat-low-stock">{{ stats.low_stock }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card p-3 text-center h-100 admin-kpi-card">
+            <div class="small fw-bold text-muted text-uppercase">Out of Stock</div>
+            <div class="h3 fw-bold text-danger mb-0 mt-1" id="admin-stat-out-stock">{{ stats.out_of_stock }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card p-3 text-center h-100 admin-kpi-card">
+            <div class="small fw-bold text-muted text-uppercase">Customers</div>
+            <div class="h3 fw-bold mb-0 mt-1" id="admin-stat-customers">{{ stats.total_customers }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card p-3 text-center h-100 admin-kpi-card">
+            <div class="small fw-bold text-muted text-uppercase">Revenue</div>
+            <div class="h3 fw-bold text-success mb-0 mt-1" id="admin-stat-revenue">₹{{ stats.revenue }}</div>
+            <div class="small text-muted" id="admin-stat-orders">{{ stats.total_orders }} orders</div>
+        </div>
+    </div>
+</div>
+
+<!-- Add New Comic Collapse -->
+<div class="collapse mb-4" id="addComicCollapse">
+    <div class="card p-4">
+        <h5 class="fw-bold mb-3 border-bottom pb-2">Add New Comic Book</h5>
+        <div id="admin-add-comic-alert" class="d-none" role="alert"></div>
+        <form id="admin-add-comic-form" class="row g-3">
+            <div class="col-md-5">
+                <label class="form-label small fw-bold mb-1">Title *</label>
+                <input type="text" name="title" class="form-control" placeholder="Comic book title" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold mb-1">Author</label>
+                <input type="text" name="author" class="form-control" placeholder="Author / Artist">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold mb-1">Category *</label>
+                <select name="category" class="form-select">
+                    {% for cat in categories %}
+                    <option value="{{ cat }}">{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold mb-1">Publisher</label>
+                <input type="text" name="publisher" class="form-control" placeholder="Marvel, DC, VIZ...">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold mb-1">Price (₹) *</label>
+                <input type="number" name="price" min="1" class="form-control" placeholder="399" required>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold mb-1">MRP (₹)</label>
+                <input type="number" name="original_price" min="1" class="form-control" placeholder="Optional">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold mb-1">Stock *</label>
+                <input type="number" name="stock" min="0" value="10" class="form-control" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold mb-1">Badge</label>
+                <select name="badge" class="form-select">
+                    <option value="">None</option>
+                    <option value="SALE">SALE</option>
+                    <option value="NEW">NEW</option>
+                    <option value="BESTSELLER">BESTSELLER</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-bold mb-1">Cover Image URL</label>
+                <input type="url" name="image_url" class="form-control" placeholder="https://... (leave blank for placeholder)">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold mb-1">Rating</label>
+                <input type="number" name="rating" min="1" max="5" step="0.1" value="4.5" class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold mb-1">Description</label>
+                <input type="text" name="description" class="form-control" placeholder="Short summary of the comic">
+            </div>
+            <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="featured" id="new-comic-featured">
+                    <label class="form-check-label small fw-bold" for="new-comic-featured">Show on Home (Trending Now)</label>
+                </div>
+                <button type="submit" class="btn btn-primary px-4">Add Comic</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-pills mb-3 gap-2 flex-wrap" id="adminTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="btn btn-outline-secondary filter-chip active" id="tab-inventory" data-bs-toggle="pill" data-bs-target="#pane-inventory" type="button" role="tab">
+            Inventory (<span id="tab-count-comics">{{ comics|length }}</span>)
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="btn btn-outline-secondary filter-chip" id="tab-orders" data-bs-toggle="pill" data-bs-target="#pane-orders" type="button" role="tab">
+            Orders ({{ orders|length }})
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="btn btn-outline-secondary filter-chip" id="tab-customers" data-bs-toggle="pill" data-bs-target="#pane-customers" type="button" role="tab">
+            Users ({{ users|length }})
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="btn btn-outline-secondary filter-chip" id="tab-messages" data-bs-toggle="pill" data-bs-target="#pane-messages" type="button" role="tab">
+            Messages ({{ messages|length }})
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <!-- Inventory Pane -->
+    <div class="tab-pane fade show active" id="pane-inventory" role="tabpanel">
+        <div class="card p-3 mb-3">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-5">
+                    <input type="search" id="admin-inventory-search" class="form-control form-control-sm py-2" placeholder="Search inventory by title, author, or category...">
+                </div>
+                <div class="col-md-3">
+                    <select id="admin-inventory-category" class="form-select form-select-sm py-2">
+                        <option value="all">All Categories</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat }}">{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex gap-2 align-items-center flex-wrap">
+                    <select id="admin-inventory-stock-filter" class="form-select form-select-sm py-2" style="max-width: 175px;">
+                        <option value="all">All Stock Levels</option>
+                        <option value="in">In Stock (&gt;5)</option>
+                        <option value="low">Low Stock (1–5)</option>
+                        <option value="out">Out of Stock (0)</option>
+                    </select>
+                    <span class="small text-muted fw-bold ms-auto" id="admin-inventory-count">{{ comics|length }} shown</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive shadow-sm rounded bg-white">
+            <table class="table table-bordered align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Comic</th>
+                        <th>Category</th>
+                        <th style="width:98px;">Price (₹)</th>
+                        <th style="width:98px;">MRP (₹)</th>
+                        <th style="width:90px;">Stock</th>
+                        <th style="width:128px;">Badge</th>
+                        <th class="text-center" style="width:66px;">Home</th>
+                        <th class="text-center" style="width:170px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-inventory-body">
+                    {% for comic in comics %}
+                    <tr data-comic-id="{{ comic.id }}"
+                        data-title="{{ comic.title }}"
+                        data-author="{{ comic.author }}"
+                        data-publisher="{{ comic.publisher }}"
+                        data-category="{{ comic.category }}"
+                        data-description="{{ comic.description }}"
+                        data-rating="{{ comic.rating }}"
+                        data-image-url="{{ comic.image_url }}"
+                        class="{% if comic.stock == 0 %}table-danger{% elif comic.stock <= 5 %}table-warning{% endif %}">
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <img src="{{ comic.image_url }}" alt="{{ comic.title }}" class="cart-thumb" onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/comic-placeholder.svg') }}';">
+                                <div>
+                                    <a href="{{ url_for('comic_detail', comic_id=comic.id) }}" class="fw-bold text-decoration-none card-title-link small row-comic-title">{{ comic.title }}</a>
+                                    <div class="small text-muted row-comic-author">{{ comic.author }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="badge bg-light text-dark border row-comic-category">{{ comic.category }}</span></td>
+                        <td><input type="number" min="1" class="form-control form-control-sm py-1 admin-price" value="{{ comic.price }}"></td>
+                        <td><input type="number" min="1" class="form-control form-control-sm py-1 admin-orig-price" value="{{ comic.original_price or '' }}" placeholder="—"></td>
+                        <td><input type="number" min="0" class="form-control form-control-sm py-1 admin-stock" value="{{ comic.stock }}"></td>
+                        <td>
+                            <select class="form-select form-select-sm admin-badge">
+                                <option value="" {% if not comic.badge %}selected{% endif %}>None</option>
+                                <option value="SALE" {% if comic.badge == 'SALE' %}selected{% endif %}>SALE</option>
+                                <option value="NEW" {% if comic.badge == 'NEW' %}selected{% endif %}>NEW</option>
+                                <option value="BESTSELLER" {% if comic.badge == 'BESTSELLER' %}selected{% endif %}>BESTSELLER</option>
+                            </select>
+                        </td>
+                        <td class="text-center">
+                            <input type="checkbox" class="form-check-input admin-featured" {% if comic.featured %}checked{% endif %} aria-label="Featured">
+                        </td>
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-1">
+                                <button type="button" class="btn btn-primary btn-sm admin-save-comic-btn">Save</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm admin-edit-comic-btn" title="Edit all details">Edit</button>
+                                <button type="button" class="btn btn-outline-danger btn-sm admin-delete-comic-btn" title="Delete comic">Del</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Orders Pane -->
+    <div class="tab-pane fade" id="pane-orders" role="tabpanel">
+        {% if not orders %}
+        <div class="card p-4 text-center">
+            <h5 class="fw-bold mb-1">No customer orders yet</h5>
+            <p class="text-secondary mb-0">Placed orders will appear here so you can update shipping statuses.</p>
+        </div>
+        {% else %}
+        <div class="d-grid gap-3">
+            {% for order in orders %}
+            {% set badge_class = 'bg-success' if order.status == 'Delivered' else ('bg-secondary' if order.status == 'Cancelled' else 'bg-warning text-dark') %}
+            <div class="card p-4 admin-order-card" data-order-id="{{ order.id }}">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 border-bottom pb-2 mb-3">
+                    <div>
+                        <span class="fw-bold fs-5">{{ order.order_code }}</span>
+                        <span class="badge rounded-pill order-status-pill ms-2 {{ badge_class }}">{{ order.status }}</span>
+                        <div class="small text-muted">{{ order.customer_name }} ({{ order.customer_email }}) &middot; {{ order.created_at }}</div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <select class="form-select form-select-sm admin-order-status-select" style="width: 145px;" {% if order.status == 'Cancelled' %}disabled{% endif %}>
+                            {% for st in order_statuses %}
+                            <option value="{{ st }}" {% if order.status == st %}selected{% endif %}>{{ st }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="button" class="btn btn-primary btn-sm admin-update-order-btn" {% if order.status == 'Cancelled' %}disabled{% endif %}>Update</button>
+                    </div>
+                </div>
+                <div class="row g-3 small">
+                    <div class="col-md-7">
+                        <div class="fw-bold mb-1">Items</div>
+                        {% for item in order['items'] %}
+                        <div>{{ item.quantity }} &times; {{ item.title_snapshot }} — <span class="text-danger fw-bold">₹{{ item.line_total }}</span></div>
+                        {% endfor %}
+                    </div>
+                    <div class="col-md-5">
+                        <div class="fw-bold mb-1">Deliver To</div>
+                        <div>{{ order.ship_name }} ({{ order.ship_phone }})</div>
+                        <div>{{ order.ship_street }}{% if order.ship_landmark %}, {{ order.ship_landmark }}{% endif %}, {{ order.ship_city }}, {{ order.ship_state }} - {{ order.ship_pincode }}</div>
+                        <div class="mt-1"><strong>Total: <span class="text-danger">₹{{ order.total_amount }}</span></strong> &middot; {{ order.payment_status }}</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Customers / Users Pane -->
+    <div class="tab-pane fade" id="pane-customers" role="tabpanel">
+        <div class="table-responsive shadow-sm rounded bg-white">
+            <table class="table table-bordered align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th class="text-center">Role</th>
+                        <th class="text-center">Orders</th>
+                        <th class="text-end">Total Spent</th>
+                        <th>Joined</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td class="fw-bold">{{ u.full_name }}</td>
+                        <td>{{ u.email }}</td>
+                        <td class="small">{{ u.phone or '—' }}</td>
+                        <td class="text-center">
+                            {% if u.is_admin %}
+                            <span class="badge bg-warning text-dark">Admin</span>
+                            {% else %}
+                            <span class="badge bg-light text-dark border">Customer</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center fw-bold">{{ u.order_count }}</td>
+                        <td class="text-end fw-bold text-danger">₹{{ u.total_spent }}</td>
+                        <td class="small text-muted">{{ u.created_at }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Messages Pane -->
+    <div class="tab-pane fade" id="pane-messages" role="tabpanel">
+        {% if not messages %}
+        <div class="card p-4 text-center">
+            <h5 class="fw-bold mb-1">No messages yet</h5>
+            <p class="text-secondary mb-0">Customer inquiries from the Contact Us page will show up here.</p>
+        </div>
+        {% else %}
+        <div class="table-responsive shadow-sm rounded bg-white">
+            <table class="table table-bordered align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Message</th>
+                        <th style="width: 150px;">Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for msg in messages %}
+                    <tr>
+                        <td class="fw-bold">{{ msg.full_name }}</td>
+                        <td>{{ msg.email }}</td>
+                        <td>{{ msg.message }}</td>
+                        <td class="small text-muted">{{ msg.created_at }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Edit Comic Details Modal -->
+<div class="modal fade" id="editComicModal" tabindex="-1" aria-labelledby="editComicModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 15px; border-top: 4px solid #ffc107 !important;">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="editComicModalLabel">Edit Comic Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="admin-edit-comic-form">
+                <div class="modal-body">
+                    <div id="admin-edit-comic-alert" class="d-none mb-3" role="alert"></div>
+                    <input type="hidden" id="edit-comic-id">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mb-1">Title *</label>
+                            <input type="text" id="edit-comic-title" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mb-1">Author</label>
+                            <input type="text" id="edit-comic-author" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold mb-1">Publisher</label>
+                            <input type="text" id="edit-comic-publisher" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold mb-1">Category</label>
+                            <select id="edit-comic-category" class="form-select">
+                                {% for cat in categories %}
+                                <option value="{{ cat }}">{{ cat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold mb-1">Rating (1–5)</label>
+                            <input type="number" id="edit-comic-rating" min="1" max="5" step="0.1" class="form-control">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold mb-1">Price (₹) *</label>
+                            <input type="number" id="edit-comic-price" min="1" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold mb-1">MRP (₹)</label>
+                            <input type="number" id="edit-comic-orig-price" min="1" class="form-control">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold mb-1">Stock *</label>
+                            <input type="number" id="edit-comic-stock" min="0" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold mb-1">Badge</label>
+                            <select id="edit-comic-badge" class="form-select">
+                                <option value="">None</option>
+                                <option value="SALE">SALE</option>
+                                <option value="NEW">NEW</option>
+                                <option value="BESTSELLER">BESTSELLER</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold mb-1">Cover Image URL</label>
+                            <input type="url" id="edit-comic-image-url" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold mb-1">Description</label>
+                            <textarea id="edit-comic-description" class="form-control" rows="3"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="edit-comic-featured">
+                                <label class="form-check-label small fw-bold" for="edit-comic-featured">Show on Home (Trending Now)</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

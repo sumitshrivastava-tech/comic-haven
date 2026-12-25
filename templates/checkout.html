@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Checkout - Comic Haven{% endblock %}
+
+{% block content %}
+<div id="checkout-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="fw-bold mb-1">Checkout</h2>
+            <p class="text-secondary mb-0">
+                {% if buy_now_mode %}Instant Buy Now checkout{% else %}Complete your delivery details and place your order.{% endif %}
+            </p>
+        </div>
+        <a href="{{ url_for('products' if buy_now_mode else 'cart_page') }}" class="btn btn-outline-secondary btn-sm">
+            &larr; {% if buy_now_mode %}Back to Comics{% else %}Back to Cart{% endif %}
+        </a>
+    </div>
+
+    {% if error_message %}
+    <div class="card p-4 text-center">
+        <h4 class="fw-bold text-danger mb-2">{{ error_message }}</h4>
+        <div><a href="{{ url_for('products') }}" class="btn btn-warning px-4">Browse Comics</a></div>
+    </div>
+    {% elif not summary or not summary['items'] %}
+    <div class="card p-4 p-md-5 text-center">
+        <h4 class="fw-bold mb-2">Nothing to check out</h4>
+        <p class="text-secondary mb-4">Add comic books to your cart before proceeding to checkout.</p>
+        <div><a href="{{ url_for('products') }}" class="btn btn-warning px-4">Shop Comics Now</a></div>
+    </div>
+    {% else %}
+
+    <div id="checkout-alert" class="d-none mb-4" role="alert"></div>
+
+    <form id="checkout-form" novalidate>
+        {% if buy_now_mode %}
+        <input type="hidden" id="buy-now-comic-id" value="{{ summary['buy_now_comic_id'] }}">
+        <input type="hidden" id="buy-now-qty" value="{{ summary['buy_now_qty'] }}">
+        {% endif %}
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card p-4 mb-4">
+                    <h4 class="fw-bold mb-3 border-bottom pb-2">1. Delivery Address</h4>
+
+                    {% if addresses %}
+                    <div class="d-grid gap-3 mb-3" id="saved-addresses-list">
+                        {% for addr in addresses %}
+                        <div class="address-option-wrap">
+                            <label class="address-option-card d-block w-100 {% if loop.first %}selected{% endif %}">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <div class="form-check mb-0">
+                                        <input class="form-check-input" type="radio" name="selected_address" value="{{ addr.id }}" {% if loop.first %}checked{% endif %}>
+                                        <span class="fw-bold text-dark">{{ addr.recipient_name }}</span>
+                                        {% if addr.is_default %}
+                                        <span class="badge bg-warning text-dark ms-1">Default</span>
+                                        {% endif %}
+                                        <div class="small text-secondary mt-1">
+                                            {{ addr.street }}{% if addr.landmark %}, {{ addr.landmark }}{% endif %}<br>
+                                            {{ addr.city }}, {{ addr.state }} - {{ addr.pincode }}<br>
+                                            Phone: {{ addr.phone }}
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn btn-outline-danger btn-sm delete-address-btn" data-address-id="{{ addr.id }}" title="Delete address">Delete</button>
+                                </div>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <label class="address-option-card d-block w-100 mb-3 {% if not addresses %}selected{% endif %}">
+                        <div class="form-check mb-0">
+                            <input class="form-check-input" type="radio" name="selected_address" id="addr-radio-new" value="new" {% if not addresses %}checked{% endif %}>
+                            <span class="fw-bold text-dark">+ Deliver to a new address</span>
+                        </div>
+                    </label>
+
+                    <div id="new-address-fields" class="{% if addresses %}d-none{% endif %}">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="addr_name" class="form-label fw-bold small mb-1">Recipient Full Name</label>
+                                <input type="text" class="form-control" id="addr_name" value="{{ current_user.full_name if current_user else '' }}" placeholder="Full name" data-required="true">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="addr_phone" class="form-label fw-bold small mb-1">Mobile Number</label>
+                                <input type="tel" class="form-control" id="addr_phone" value="{{ current_user.phone if current_user else '' }}" placeholder="10-digit mobile number" maxlength="10" data-required="true">
+                            </div>
+                            <div class="col-12">
+                                <label for="addr_street" class="form-label fw-bold small mb-1">House / Flat / Street Address</label>
+                                <input type="text" class="form-control" id="addr_street" placeholder="House no., building, street, area" data-required="true">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="addr_landmark" class="form-label fw-bold small mb-1">Landmark (Optional)</label>
+                                <input type="text" class="form-control" id="addr_landmark" placeholder="Near park, station, etc.">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="addr_pincode" class="form-label fw-bold small mb-1">Pincode</label>
+                                <input type="text" class="form-control" id="addr_pincode" placeholder="6-digit pincode" maxlength="6" data-required="true">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="addr_city" class="form-label fw-bold small mb-1">City</label>
+                                <input type="text" class="form-control" id="addr_city" placeholder="City" data-required="true">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="addr_state" class="form-label fw-bold small mb-1">State</label>
+                                <input type="text" class="form-control" id="addr_state" placeholder="State" data-required="true">
+                            </div>
+                            <div class="col-12 d-flex gap-4 flex-wrap">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="addr_save" checked>
+                                    <label class="form-check-label small fw-bold" for="addr_save">Save this address for future orders</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="addr_default" {% if not addresses %}checked{% endif %}>
+                                    <label class="form-check-label small fw-bold" for="addr_default">Set as default address</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card p-4">
+                    <h4 class="fw-bold mb-3 border-bottom pb-2">2. Payment Method</h4>
+                    <div class="d-grid gap-2">
+                        <label class="address-option-card d-block">
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="radio" name="payment_method" value="COD" checked>
+                                <span class="fw-bold">Cash on Delivery (COD)</span>
+                                <div class="small text-muted">Pay cash when your comic books arrive at your doorstep.</div>
+                            </div>
+                        </label>
+                        <label class="address-option-card d-block">
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="radio" name="payment_method" value="UPI">
+                                <span class="fw-bold">UPI (Demo Mode)</span>
+                                <div class="small text-muted">Simulated instant payment for testing. No real charge occurs.</div>
+                            </div>
+                        </label>
+                        <label class="address-option-card d-block">
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="radio" name="payment_method" value="Card">
+                                <span class="fw-bold">Credit / Debit Card (Demo Mode)</span>
+                                <div class="small text-muted">Simulated card checkout for testing. Do not enter real card details.</div>
+                            </div>
+                        </label>
+                    </div>
+                    <div id="payment-upi-box" class="alert alert-info mt-3 mb-0 d-none small">
+                        Demo UPI selected — order will be marked as <strong>Paid (UPI Demo)</strong> immediately upon placement.
+                    </div>
+                    <div id="payment-card-box" class="alert alert-info mt-3 mb-0 d-none small">
+                        Demo Card selected — order will be marked as <strong>Paid (Card Demo)</strong> immediately upon placement.
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card p-4">
+                    <h4 class="fw-bold mb-3 border-bottom pb-2">Order Summary</h4>
+                    <ul class="list-group list-group-flush mb-3">
+                        {% for item in summary['items'] %}
+                        <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <img src="{{ item.image_url }}" alt="{{ item.title }}" class="cart-thumb" onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/comic-placeholder.svg') }}';">
+                                <div>
+                                    <div class="fw-bold small">{{ item.title }}</div>
+                                    <div class="small text-muted">Qty: {{ item.quantity }} &times; ₹{{ item.price }}</div>
+                                </div>
+                            </div>
+                            <span class="fw-bold text-danger">₹{{ item.subtotal }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal</span>
+                        <span class="fw-bold">₹{{ summary['subtotal'] }}</span>
+                    </div>
+                    {% if summary['savings'] > 0 %}
+                    <div class="d-flex justify-content-between mb-2 text-success">
+                        <span>Sale Savings</span>
+                        <span class="fw-bold">-₹{{ summary['savings'] }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Delivery Fee</span>
+                        <span class="fw-bold">{% if summary['shipping_fee'] == 0 %}FREE{% else %}₹{{ summary['shipping_fee'] }}{% endif %}</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="h5 fw-bold mb-0">Grand Total</span>
+                        <span class="h5 fw-bold text-danger mb-0">₹{{ summary['total'] }}</span>
+                    </div>
+                    <button type="submit" id="place-order-btn" class="btn btn-warning w-100 py-2 fw-bold shadow-sm">Place Order</button>
+                    <p class="small text-muted text-center mt-2 mb-0">Estimated delivery: 4–6 business days</p>
+                </div>
+            </div>
+        </div>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

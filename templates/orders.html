@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}My Orders - Comic Haven{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="fw-bold mb-1">My Orders</h2>
+        <p class="text-secondary mb-0">Track your comic book purchases and delivery addresses.</p>
+    </div>
+    <a href="{{ url_for('products') }}" class="btn btn-outline-primary btn-sm">Shop More Comics</a>
+</div>
+
+{% if not orders %}
+<div class="card p-4 p-md-5 text-center">
+    <h4 class="fw-bold mb-2">No orders placed yet</h4>
+    <p class="text-secondary mb-4">Once you buy a comic book, your order receipt and tracking details will appear here.</p>
+    <div><a href="{{ url_for('products') }}" class="btn btn-warning px-4">Start Shopping</a></div>
+</div>
+{% else %}
+<div class="d-grid gap-4">
+    {% for order in orders %}
+    {% set badge_class = 'bg-success' if order.status == 'Delivered' else ('bg-secondary' if order.status == 'Cancelled' else 'bg-warning text-dark') %}
+    <div class="card p-4 order-card" data-order-id="{{ order.id }}">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 border-bottom pb-3 mb-3">
+            <div>
+                <div class="fw-bold fs-5">{{ order.order_code }}</div>
+                <div class="small text-muted">Placed on {{ order.created_at }} &middot; Payment: {{ order.payment_method }} ({{ order.payment_status }})</div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge rounded-pill order-status-pill {{ badge_class }}">{{ order.status }}</span>
+                {% if order.status == 'Confirmed' %}
+                <button type="button" class="btn btn-outline-danger btn-sm cancel-order-btn" data-order-id="{{ order.id }}">Cancel Order</button>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-lg-8">
+                <ul class="list-group list-group-flush">
+                    {% for item in order['items'] %}
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="{{ item.image_snapshot or url_for('static', filename='img/comic-placeholder.svg') }}"
+                                 alt="{{ item.title_snapshot }}"
+                                 class="cart-thumb"
+                                 onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/comic-placeholder.svg') }}';">
+                            <div>
+                                <a href="{{ url_for('comic_detail', comic_id=item.comic_id) }}" class="fw-bold text-decoration-none card-title-link">{{ item.title_snapshot }}</a>
+                                <div class="small text-muted">Qty: {{ item.quantity }} &times; ₹{{ item.price_snapshot }}</div>
+                            </div>
+                        </div>
+                        <span class="fw-bold text-danger">₹{{ item.line_total }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="p-3 bg-light rounded h-100">
+                    <div class="small fw-bold text-muted text-uppercase mb-1">Delivery Address</div>
+                    <div class="fw-bold">{{ order.ship_name }}</div>
+                    <div class="small">{{ order.ship_street }}{% if order.ship_landmark %}, {{ order.ship_landmark }}{% endif %}</div>
+                    <div class="small">{{ order.ship_city }}, {{ order.ship_state }} - {{ order.ship_pincode }}</div>
+                    <div class="small mb-2">Phone: {{ order.ship_phone }}</div>
+                    {% if order.status != 'Cancelled' %}
+                    <div class="small text-muted mb-2">Est. Delivery: <strong>{{ order.estimated_delivery }}</strong></div>
+                    {% endif %}
+                    <hr class="my-2">
+                    <div class="d-flex justify-content-between small">
+                        <span>Subtotal</span><span>₹{{ order.subtotal_amount or order.total_amount }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between small">
+                        <span>Delivery</span><span>{% if order.shipping_fee == 0 %}FREE{% else %}₹{{ order.shipping_fee }}{% endif %}</span>
+                    </div>
+                    <div class="d-flex justify-content-between fw-bold mt-1">
+                        <span>Total</span><span class="text-danger">₹{{ order.total_amount }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

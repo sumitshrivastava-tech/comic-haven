@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{% if login_role == 'admin' %}Admin Login{% else %}Customer Login{% endif %} - Comic Haven{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card p-4 p-md-5">
+            <h2 class="text-center mb-3 fw-bold" id="login-heading">
+                {% if login_role == 'admin' %}Admin Login{% else %}Welcome Back{% endif %}
+            </h2>
+
+            <div class="btn-group w-100 mb-4" role="group" aria-label="Choose login type">
+                <button type="button" class="btn btn-outline-secondary login-role-btn {% if login_role != 'admin' %}active{% endif %}" data-role="user">Customer</button>
+                <button type="button" class="btn btn-outline-secondary login-role-btn {% if login_role == 'admin' %}active{% endif %}" data-role="admin">Admin</button>
+            </div>
+
+            <div id="auth-alert" class="d-none" role="alert"></div>
+            <form id="login-form">
+                <input type="hidden" name="next" value="{{ next_url|default('') }}">
+                <input type="hidden" name="role" id="login-role-input" value="{{ login_role|default('user') }}">
+                <div class="mb-3">
+                    <label for="login-email" class="fw-bold mb-1">Email Address</label>
+                    <input type="email" id="login-email" name="email" class="form-control" placeholder="{% if login_role == 'admin' %}admin@comichaven.local{% else %}name@example.com{% endif %}" required />
+                </div>
+                <div class="mb-4">
+                    <label for="login-password" class="fw-bold mb-1">Password</label>
+                    <input type="password" id="login-password" name="password" class="form-control" placeholder="••••••••" required />
+                </div>
+                <button type="submit" class="btn btn-primary w-100 fw-bold shadow-sm" id="login-submit-btn">
+                    {% if login_role == 'admin' %}Login as Admin{% else %}Login{% endif %}
+                </button>
+            </form>
+
+            <div class="text-center mt-4" id="login-register-hint">
+                <p class="text-muted small mb-0">Don't have an account? <a href="{{ url_for('register_page', next=next_url) if next_url else url_for('register_page') }}" class="text-decoration-none fw-bold text-warning">Register here</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

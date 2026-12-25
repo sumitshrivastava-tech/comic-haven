@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% from "_comic_card.html" import render_comic_card %}
+{% block title %}Comic Haven - Online Store{% endblock %}
+
+{% block content %}
+<div class="text-center">
+    <h1 class="fw-bold">Your Next Obsession Starts Here</h1>
+    <p class="lead text-secondary">Stock up on the classic issues and legendary graphic novels you missed.</p>
+    <a href="{{ url_for('products') }}" class="btn btn-warning btn-lg mt-3 fw-bold shadow-sm">Shop Comics Now</a>
+</div>
+
+<div class="col-lg-10 mx-auto mt-5">
+    <div id="heroCarousel" class="carousel slide shadow-lg rounded" data-bs-ride="carousel">
+
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+        </div>
+
+        <div class="carousel-inner rounded" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);">
+
+            <div class="carousel-item active">
+                <div class="row align-items-center p-4 p-md-5">
+                    <div class="col-md-5 text-center">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTytuyNtYp-eW-ZUPKqwpvFi4YumWmNPKvw-CvC3y_-pA&s=10"
+                             class="img-fluid rounded shadow"
+                             style="max-height: 320px;"
+                             alt="Marvel Comics"
+                             onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/comic-placeholder.svg') }}';">
+                    </div>
+                    <div class="col-md-7 text-white text-center text-md-start mt-4 mt-md-0">
+                        <span class="badge bg-warning text-dark mb-2 px-3 py-2 rounded-pill">Classic Collection</span>
+                        <h2 class="fw-bold">Marvel Comics Covers</h2>
+                        <p class="lead">Volume 1: Jack Kirby. Dive into the golden era of superhero graphic novels.</p>
+                        <a href="{{ url_for('products', category='Marvel') }}" class="btn btn-light rounded-pill px-4 py-2 mt-2 fw-bold text-primary shadow-sm">Explore Marvel</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="carousel-item" style="background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);">
+                <div class="row align-items-center p-4 p-md-5">
+                    <div class="col-md-5 text-center">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSvfc31fG1e29J4hv_2N_8xiAfB2NlkxGmBEPsmYep3oA&s=10"
+                             class="img-fluid rounded shadow"
+                             style="max-height: 320px;"
+                             alt="DC Comics"
+                             onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/comic-placeholder.svg') }}';">
+                    </div>
+                    <div class="col-md-7 text-white text-center text-md-start mt-4 mt-md-0">
+                        <span class="badge bg-danger mb-2 px-3 py-2 rounded-pill">Bestseller</span>
+                        <h2 class="fw-bold">Batman: The Dark Knight</h2>
+                        <p class="lead">Experience the gritty streets of Gotham with DC's finest graphic novels.</p>
+                        <a href="{{ url_for('products', category='DC') }}" class="btn btn-light rounded-pill px-4 py-2 mt-2 fw-bold text-dark shadow-sm">Explore DC Classics</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="carousel-item" style="background: linear-gradient(135deg, #c94b4b 0%, #4b134f 100%);">
+                <div class="row align-items-center p-4 p-md-5">
+                    <div class="col-md-5 text-center">
+                        <img src="https://i.redd.it/zislr8acfvwc1.jpeg"
+                             class="img-fluid rounded shadow"
+                             style="max-height: 320px;"
+                             alt="Manga"
+                             onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/comic-placeholder.svg') }}';">
+                    </div>
+                    <div class="col-md-7 text-white text-center text-md-start mt-4 mt-md-0">
+                        <span class="badge bg-success mb-2 px-3 py-2 rounded-pill">New Arrival</span>
+                        <h2 class="fw-bold">Manga &amp; Anime Hits</h2>
+                        <p class="lead">From Naruto to One Piece, start reading the world's most popular manga series.</p>
+                        <a href="{{ url_for('products', category='Manga') }}" class="btn btn-light rounded-pill px-4 py-2 mt-2 fw-bold text-danger shadow-sm">Explore Manga</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+</div>
+
+<hr class="my-5">
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h2 class="mb-0 fw-bold">Trending Now</h2>
+    <a href="{{ url_for('products') }}" class="btn btn-outline-primary btn-sm">View All Comics &rarr;</a>
+</div>
+
+<div class="row g-4">
+    {% for comic in comics %}
+        {{ render_comic_card(comic, wishlisted_ids) }}
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_comic_card.html" import render_comic_card %}
+{% block title %}All Comics - Comic Haven{% endblock %}
+
+{% block content %}
+<div class="text-center mb-4">
+    <h2 class="fw-bold">All Comics &amp; Manga</h2>
+    <p class="text-secondary mb-0">Search by title, author, publisher, or genre.</p>
+</div>
+
+<div class="card p-4 mb-4">
+    <form id="catalog-filter-form" class="row g-3 align-items-end">
+        <input type="hidden" id="filter-category" value="{{ selected_category }}">
+        <div class="col-md-5">
+            <label for="catalog-search-input" class="form-label fw-bold small mb-1">Search</label>
+            <input type="search" id="catalog-search-input" class="form-control" value="{{ search_query }}" placeholder="e.g. Spider-Man, Batman, Naruto, Oda...">
+        </div>
+        <div class="col-md-3">
+            <label for="filter-sort" class="form-label fw-bold small mb-1">Sort By</label>
+            <select id="filter-sort" class="form-select">
+                <option value="featured" {% if selected_sort == 'featured' %}selected{% endif %}>Featured</option>
+                <option value="price_asc" {% if selected_sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                <option value="price_desc" {% if selected_sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                <option value="rating" {% if selected_sort == 'rating' %}selected{% endif %}>Top Rated</option>
+                <option value="title" {% if selected_sort == 'title' %}selected{% endif %}>Title: A–Z</option>
+            </select>
+        </div>
+        <div class="col-md-4 d-flex align-items-center gap-3 flex-wrap pb-2">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="filter-in-stock" {% if in_stock %}checked{% endif %}>
+                <label class="form-check-label fw-bold small" for="filter-in-stock">In Stock</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="filter-on-sale" {% if on_sale %}checked{% endif %}>
+                <label class="form-check-label fw-bold small" for="filter-on-sale">On Sale</label>
+            </div>
+            <button type="button" id="reset-filters-btn" class="btn btn-outline-secondary btn-sm ms-auto">Reset</button>
+        </div>
+    </form>
+
+    <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top align-items-center">
+        <span class="small fw-bold text-muted me-1">Category:</span>
+        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill filter-chip {% if selected_category|lower == 'all' %}active{% endif %}" data-category="all">All</button>
+        {% for cat in categories %}
+        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill filter-chip {% if selected_category|lower == cat|lower %}active{% endif %}" data-category="{{ cat }}">{{ cat }}</button>
+        {% endfor %}
+        <span class="ms-auto small text-muted fw-bold" id="products-count">{{ comics|length }} comic{{ '' if comics|length == 1 else 's' }} found</span>
+    </div>
+</div>
+
+<div class="row g-4 {% if not comics %}d-none{% endif %}" id="products-grid">
+    {% for comic in comics %}
+        {{ render_comic_card(comic, wishlisted_ids) }}
+    {% endfor %}
+</div>
+
+<div class="card p-4 text-center {% if comics %}d-none{% endif %}" id="products-empty">
+    <h4 class="fw-bold mb-2">No matching comics found</h4>
+    <p class="text-secondary mb-3">Try a different keyword or reset your filters.</p>
+    <div>
+        <button type="button" class="btn btn-warning px-4" onclick="document.getElementById('reset-filters-btn').click();">Show All Comics</button>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% macro render_stars(rating) -%}
+{%- set full = rating|int -%}
+{%- set empty = 5 - full -%}
+<div class="text-warning mb-2 small" aria-label="Rating {{ rating }} out of 5">
+    {%- for _ in range(full) %}&#9733;{% endfor -%}{%- for _ in range(empty) %}&#9734;{% endfor -%}
+    <span class="text-muted ms-1">({{ "%.1f"|format(rating) }})</span>
+</div>
+{%- endmacro %}
+
+{% macro render_comic_card(comic, wishlisted_ids) -%}
+{% set is_wishlisted = comic.id in wishlisted_ids %}
+{% set out_of_stock = comic.stock <= 0 %}
+<div class="col-6 col-md-4 col-lg-3 comic-grid-item" data-comic-id="{{ comic.id }}">
+    <div class="card book-card h-100 position-relative {% if comic.badge == 'SALE' %}border-warning border-2{% endif %}">
+        {% if comic.badge %}
+        <span class="position-absolute top-0 start-0 m-2 badge rounded-pill bg-warning text-dark comic-sale-badge">{{ comic.badge }}</span>
+        {% endif %}
+        <button type="button"
+                class="btn btn-light btn-sm rounded-circle shadow-sm wishlist-toggle-btn {% if is_wishlisted %}active{% endif %}"
+                data-comic-id="{{ comic.id }}"
+                aria-label="{% if is_wishlisted %}Remove from wishlist{% else %}Add to wishlist{% endif %}"
+                title="{% if is_wishlisted %}Remove from wishlist{% else %}Add to wishlist{% endif %}">
+            <span class="heart-icon">{% if is_wishlisted %}&#9829;{% else %}&#9825;{% endif %}</span>
+        </button>
+        <a href="{{ url_for('comic_detail', comic_id=comic.id) }}" class="text-decoration-none">
+            <img src="{{ comic.image_url }}"
+                 class="card-img-top"
+                 alt="{{ comic.title }}"
+                 onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/comic-placeholder.svg') }}';">
+        </a>
+        <div class="card-body d-flex flex-column">
+            <div class="small text-muted fw-bold mb-1">{{ comic.category }}</div>
+            <h5 class="card-title mb-1">
+                <a href="{{ url_for('comic_detail', comic_id=comic.id) }}" class="text-decoration-none card-title-link">{{ comic.title }}</a>
+            </h5>
+            {{ render_stars(comic.rating|default(4.5)) }}
+            <p class="card-text text-danger fw-bold mb-2">
+                {% if comic.original_price and comic.original_price > comic.price %}
+                <span class="text-muted text-decoration-line-through me-2">₹{{ comic.original_price }}</span>
+                {% endif %}
+                ₹{{ comic.price }}
+            </p>
+            {% if out_of_stock %}
+            <span class="badge bg-secondary mb-2 align-self-start">Out of Stock</span>
+            {% elif comic.stock <= 5 %}
+            <span class="badge bg-danger-subtle text-danger mb-2 align-self-start">Only {{ comic.stock }} left</span>
+            {% endif %}
+            <div class="mt-auto d-grid gap-2">
+                <button type="button"
+                        class="btn btn-primary btn-sm w-100 add-to-cart-btn"
+                        data-comic-id="{{ comic.id }}"
+                        {% if out_of_stock %}disabled{% endif %}>
+                    {% if out_of_stock %}Out of Stock{% else %}Add to Cart{% endif %}
+                </button>
+                <a href="{{ url_for('checkout_page', buy_now=comic.id, qty=1) }}"
+                   class="btn btn-warning btn-sm w-100 buy-now-btn {% if out_of_stock %}disabled{% endif %}"
+                   {% if out_of_stock %}aria-disabled="true" tabindex="-1"{% endif %}>
+                    Buy Now
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{%- endmacro %}

@@ -1,0 +1,26 @@
+# Python / virtual environments
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# SQLite databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

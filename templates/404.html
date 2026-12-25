@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Not Found - Comic Haven{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4 p-md-5 text-center">
+            <h1 class="display-5 fw-bold text-warning">404</h1>
+            <h3 class="fw-bold mb-3">{{ message|default("Page not found.") }}</h3>
+            <p class="text-secondary mb-4">Looks like this comic vanished into the multiverse.</p>
+            <div>
+                <a href="{{ url_for('products') }}" class="btn btn-warning px-4">Browse Comics</a>
+                <a href="{{ url_for('index') }}" class="btn btn-outline-primary px-4 ms-2">Go Home</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

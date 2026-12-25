@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% from "_comic_card.html" import render_comic_card, render_stars %}
+{% block title %}{{ comic.title }} - Comic Haven{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}" class="text-decoration-none">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('products') }}" class="text-decoration-none">Comics</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('products', category=comic.category) }}" class="text-decoration-none">{{ comic.category }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ comic.title }}</li>
+    </ol>
+</nav>
+
+<div class="row g-4 align-items-start">
+    <div class="col-md-5">
+        <div class="detail-cover-wrap text-center position-relative">
+            {% if comic.badge %}
+            <span class="position-absolute top-0 start-0 m-3 badge rounded-pill bg-warning text-dark">{{ comic.badge }}</span>
+            {% endif %}
+            <img src="{{ comic.image_url }}"
+                 alt="{{ comic.title }}"
+                 class="detail-cover-img rounded"
+                 onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/comic-placeholder.svg') }}';">
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card p-4 p-md-5">
+            <span class="badge bg-dark align-self-start mb-2">{{ comic.category }}</span>
+            <h1 class="fw-bold h2 mb-2">{{ comic.title }}</h1>
+            <p class="text-muted mb-2">
+                By <span class="fw-bold text-dark">{{ comic.author or 'Various Artists' }}</span>
+                {% if comic.publisher %} &middot; {{ comic.publisher }}{% endif %}
+            </p>
+            {{ render_stars(comic.rating|default(4.5)) }}
+
+            <div class="my-3">
+                <span class="h3 text-danger fw-bold">₹{{ comic.price }}</span>
+                {% if comic.original_price and comic.original_price > comic.price %}
+                <span class="text-muted text-decoration-line-through ms-2 fs-5">₹{{ comic.original_price }}</span>
+                <span class="badge bg-warning text-dark ms-2">Save ₹{{ comic.original_price - comic.price }}</span>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                {% if comic.stock <= 0 %}
+                <span class="badge bg-secondary">Out of Stock</span>
+                {% elif comic.stock <= 5 %}
+                <span class="badge bg-danger-subtle text-danger">Hurry! Only {{ comic.stock }} left in stock</span>
+                {% else %}
+                <span class="badge bg-success-subtle text-success">In Stock ({{ comic.stock }} available)</span>
+                {% endif %}
+            </div>
+
+            <p class="text-secondary mb-4">{{ comic.description }}</p>
+
+            {% if comic.stock > 0 %}
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <span class="fw-bold">Quantity:</span>
+                <div class="qty-stepper">
+                    <button type="button" class="btn btn-outline-secondary btn-sm detail-qty-btn" data-delta="-1" aria-label="Decrease quantity">&minus;</button>
+                    <input type="number" id="detail-qty-input" class="form-control text-center py-1 px-2" style="width: 64px;" value="1" min="1" max="{{ comic.stock }}" aria-label="Quantity">
+                    <button type="button" class="btn btn-outline-secondary btn-sm detail-qty-btn" data-delta="1" aria-label="Increase quantity">+</button>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="d-flex flex-wrap gap-3">
+                <button type="button"
+                        class="btn btn-primary px-4 add-to-cart-btn"
+                        data-comic-id="{{ comic.id }}"
+                        data-qty-input="#detail-qty-input"
+                        {% if comic.stock <= 0 %}disabled{% endif %}>
+                    {% if comic.stock <= 0 %}Out of Stock{% else %}Add to Cart{% endif %}
+                </button>
+                <a href="{{ url_for('checkout_page', buy_now=comic.id, qty=1) }}"
+                   id="detail-buy-now-btn"
+                   data-comic-id="{{ comic.id }}"
+                   class="btn btn-warning px-4 {% if comic.stock <= 0 %}disabled{% endif %}"
+                   {% if comic.stock <= 0 %}aria-disabled="true" tabindex="-1"{% endif %}>
+                    Buy Now
+                </a>
+                <button type="button"
+                        class="btn btn-outline-danger px-4 wishlist-toggle-btn position-static w-auto h-auto rounded {% if is_wishlisted %}active{% endif %}"
+                        data-comic-id="{{ comic.id }}"
+                        style="position: static !important; width: auto !important; height: auto !important; padding: 8px 16px !important;">
+                    <span class="heart-icon me-1">{% if is_wishlisted %}&#9829;{% else %}&#9825;{% endif %}</span>
+                    <span class="wishlist-label">{% if is_wishlisted %}Wishlisted{% else %}Add to Wishlist{% endif %}</span>
+                </button>
+            </div>
+
+            <hr class="my-4">
+            <div class="small text-muted">
+                <div>&#128666; Free delivery on orders of ₹{{ free_shipping_threshold }} or more (₹{{ shipping_fee }} standard shipping).</div>
+                <div class="mt-1">&#128230; Estimated delivery: 4–6 business days across India.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if related_comics %}
+<hr class="my-5">
+<h3 class="fw-bold mb-4">You Might Also Like</h3>
+<div class="row g-4">
+    {% for r_comic in related_comics %}
+        {{ render_comic_card(r_comic, wishlisted_ids) }}
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
